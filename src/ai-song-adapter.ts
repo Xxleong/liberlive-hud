@@ -121,7 +121,7 @@ export function createAiSong(input: AiSongInput): Song {
     id: input.id,
     title: input.title.trim(),
     ...(input.artist ? { artist: input.artist.trim() } : {}),
-    source: { kind: 'user-audio', importedAt: input.importedAt || new Date().toISOString() },
+    source: { kind: 'ai-audio', importedAt: input.importedAt || new Date().toISOString() },
     ...(key ? { key } : {}),
     ...(typeof input.bpm === 'number' && input.bpm > 0 ? { bpm: input.bpm } : {}),
     ...(input.timeSignature ? { timeSignature: input.timeSignature } : {}),
