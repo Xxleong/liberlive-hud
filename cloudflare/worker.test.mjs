@@ -3,12 +3,12 @@ import assert from 'node:assert/strict'
 import worker from './worker.js'
 
 const origin = 'https://example.test'
-const env = { ALLOWED_ORIGINS: origin }
+const env = { ALLOWED_ORIGINS: origin, APP_ACCESS_TOKEN: 'test-secret' }
 
 test('OPTIONS preflight returns 204 for an allowed origin', async () => {
   const response = await worker.fetch(new Request('https://worker.test/api/search', {
     method: 'OPTIONS',
-    headers: { Origin: origin },
+    headers: { Origin: origin, Authorization: 'Bearer test-secret' },
   }), env)
   assert.equal(response.status, 204)
   assert.equal(response.headers.get('Access-Control-Allow-Origin'), origin)
