@@ -1,0 +1,15 @@
+{
+  "package_id": "com.xxleong.liberlivehud",
+  "name": "LiberLive HUD",
+  "version": "0.1.0",
+  "edition": "202601",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [],
+  "supported_languages": [
+    "en"
+  ],
+  "tagline": "Live chords and lyrics for your G2",
+  "description": "A LiberLive companion HUD for song chords, lyrics and performance tracking.",
+  "author": "小黄弟"
+}
