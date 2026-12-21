@@ -17,6 +17,10 @@ GitHub Actions builds and packages the Even Hub project whenever changes are pus
 
 The package is an early test build. It must still be installed and tested through the Even Hub developer workflow on compatible hardware.
 
+## AI Song Lab prototype
+
+After the Vite build, open `/ai-lab.html` to test the cloud song workflow. It requires a deployed Cloudflare Worker URL. The page searches recording metadata through MusicBrainz and submits user-provided audio to the Magic Chords API through the Worker. Search metadata does not include audio. The Worker is not deployed yet; see `docs/cloud-backend-setup.md`.
+
 ## Current prototype scope
 
 - G2 text display scaffold
