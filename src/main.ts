@@ -32,59 +32,57 @@ function screenText() {
   ].join('\n')
 }
 
-const bridge = await waitForEvenAppBridge()
-const mainText = new TextContainerProperty({
-  xPosition: 0,
-  yPosition: 0,
-  width: 576,
-  height: 288,
-  borderWidth: 0,
-  borderColor: 5,
-  paddingLength: 4,
-  containerID: 1,
-  containerName: 'main',
-  content: screenText(),
-  isEventCapture: 1,
-})
-
-const created = await bridge.createStartUpPageContainer(
-  new CreateStartUpPageContainer({ containerTotalNum: 1, textObject: [mainText] }),
-)
-if (created !== 0) throw new Error(`Could not create G2 page: ${created}`)
-
-// A single tap is protobuf value 0, so the SDK may omit eventType.
-// Resolve that default only when the matching event envelope exists.
-function eventTypeOf(envelope?: { eventType?: OsEventTypeList }): OsEventTypeList | null {
-  if (!envelope) return null
-  return envelope.eventType ?? OsEventTypeList.CLICK_EVENT
-}
-
-async function refreshDisplay() {
-  await bridge.textContainerUpgrade(new TextContainerUpgrade({
+// The bridge only exists inside Even Realities App. The iPhone web preview
+// keeps working independently when this project is opened in Safari.
+async function startG2() {
+  const bridge = await waitForEvenAppBridge()
+  const mainText = new TextContainerProperty({
+    xPosition: 0,
+    yPosition: 0,
+    width: 576,
+    height: 288,
+    borderWidth: 0,
+    borderColor: 5,
+    paddingLength: 4,
     containerID: 1,
     containerName: 'main',
     content: screenText(),
-  }))
+    isEventCapture: 1,
+  })
+
+  const created = await bridge.createStartUpPageContainer(
+    new CreateStartUpPageContainer({ containerTotalNum: 1, textObject: [mainText] }),
+  )
+  if (created !== 0) throw new Error(`Could not create G2 page: ${created}`)
+
+  // A single tap is protobuf value 0, so the SDK may omit eventType.
+  // Resolve that default only when the matching event envelope exists.
+  function eventTypeOf(envelope?: { eventType?: OsEventTypeList }): OsEventTypeList | null {
+    if (!envelope) return null
+    return envelope.eventType ?? OsEventTypeList.CLICK_EVENT
+  }
+
+  async function refreshDisplay() {
+    await bridge.textContainerUpgrade(new TextContainerUpgrade({
+      containerID: 1,
+      containerName: 'main',
+      content: screenText(),
+    }))
+  }
+
+  bridge.onEvenHubEvent((event) => {
+    const sysType = eventTypeOf(event.sysEvent)
+    if (sysType === OsEventTypeList.DOUBLE_CLICK_EVENT) {
+      bridge.shutDownPageContainer(1)
+      return
+    }
+    if (sysType === OsEventTypeList.CLICK_EVENT) {
+      chordIndex = (chordIndex + 1) % songs[songIndex].chords.length
+      void refreshDisplay()
+    }
+  })
 }
 
-bridge.onEvenHubEvent((event) => {
-  const sysType = eventTypeOf(event.sysEvent)
-  const textType = eventTypeOf(event.textEvent)
-
-  if (sysType === OsEventTypeList.DOUBLE_CLICK_EVENT || textType === OsEventTypeList.DOUBLE_CLICK_EVENT) {
-    bridge.shutDownPageContainer(1)
-    return
-  }
-
-  if (sysType === OsEventTypeList.CLICK_EVENT || textType === OsEventTypeList.CLICK_EVENT) {
-    chordIndex = (chordIndex + 1) % songs[songIndex].chords.length
-    void refreshDisplay()
-    return
-  }
-
-  if (textType === OsEventTypeList.SCROLL_BOTTOM_EVENT || textType === OsEventTypeList.SCROLL_TOP_EVENT) {
-    songIndex = (songIndex + 1) % songs.length
-    chordIndex = 0
-    void refreshDisplay()
-  }
+startG2().catch((error: unknown) => {
+  console.info('Even Hub bridge is unavailable in this browser preview.', error)
 })
