@@ -86,3 +86,12 @@ Use a small test set with English and Mandarin songs, including a slow ballad an
 - whether results can be saved and replayed offline
 
 Do not claim production-ready AI generation until these tests pass and the result has been checked against a known reference.
+
+## Implemented conversion foundation
+
+The scaffold now contains:
+- `src/song-model.ts`: the existing shared Song type used by the HUD and sheet-import work.
+- `src/ai-song-adapter.ts`: a provider-neutral converter from a deliberately small, typed analysis input into the shared Song shape. It preserves actual chord names, derives major-key numbered chords where possible, retains available chord/lyric timing, and leaves unknown timing blank.
+- `toNumberedChord()` and `transposeChordName()`: reusable chord display helpers.
+
+Important: this is the conversion foundation, not yet a verified Magic Chords response adapter. The public API documentation confirms that completed results contain chord/word data plus tempo, key and other analysis, but the page does not publish a stable field-by-field result example in its readable documentation. We must inspect a real completed result or the raw OpenAPI schema before mapping provider JSON. This avoids silently reading the wrong fields or inventing timestamps. The AI Lab still displays raw provider JSON and does not yet save AI results into My Songs.
