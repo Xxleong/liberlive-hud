@@ -25,6 +25,8 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Test Cloudflare Worker routes
+        run: npm run test:worker
       - name: Type-check and build
         run: npm run build
 
