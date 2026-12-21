@@ -1,0 +1,43 @@
+name: Build LiberLive HUD
+
+on:
+  push:
+    branches: [evenhub-scaffold]
+  pull_request:
+    branches: [evenhub-scaffold]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Type-check and build
+        run: npm run build
+
+      - name: Package Even Hub app
+        run: npm run pack
+
+      - name: Upload build outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: liberlive-hud-evenhub-build
+          path: |
+            dist/
+            *.ehpk
+          if-no-files-found: error
+          retention-days: 14
