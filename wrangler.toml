@@ -1,0 +1,8 @@
+name = "liberlive-hud-api"
+main = "cloudflare/worker.js"
+compatibility_date = "2026-12-22"
+
+[vars]
+# Set this to the exact deployed Even Hub / preview origin before deploying.
+# Example: ALLOWED_ORIGINS = "https://yourname.github.io"
+ALLOWED_ORIGINS = ""
