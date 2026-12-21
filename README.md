@@ -29,3 +29,13 @@ After the Vite build, open `/ai-lab.html` to test the cloud song workflow. It re
 - Existing iPhone web preview retained separately
 
 Song data is illustrative. Cloud search, LiberLive sheet import, verified lyrics/chords, automatic tracking and audio recognition are not implemented yet.
+
+
+## Latest development additions
+
+- [My Songs local library](public/library.html) and [storage helpers](src/song-library.ts): import/export JSON backups and manage saved song records.
+- [AI Song Lab](public/ai-lab.html): separate chord and lyric jobs, retain both results, and export a combined raw analysis bundle for schema mapping.
+- [Cloud backend deployment checklist](docs/cloudflare-deployment-checklist.md): configure the Worker origin allow-list and private access token before use.
+- [Cloudflare Worker route tests](cloudflare/worker.test.mjs): exercised by the GitHub Actions workflow.
+
+The AI Lab still requires a deployed Worker and an actual completed provider result before the provider-specific song converter can be finalised. G2 microphone tracking and live song playback remain separate integration work.
