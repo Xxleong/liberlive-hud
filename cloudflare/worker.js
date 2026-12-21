@@ -6,7 +6,7 @@ function corsHeaders(request, env) {
   const allowed = (env.ALLOWED_ORIGINS || "").split(",").map((v) => v.trim()).filter(Boolean);
   const headers = new Headers({
     "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin",
   });
@@ -80,6 +80,9 @@ export default {
     const origin = request.headers.get("Origin") || "";
     const allowed = (env.ALLOWED_ORIGINS || "").split(",").map((v) => v.trim()).filter(Boolean);
     if (origin && !allowed.includes(origin)) return error("Origin not allowed.", 403, headers);
+    if (!env.APP_ACCESS_TOKEN) return error("Backend access token is not configured.", 503, headers);
+    const suppliedToken = request.headers.get("Authorization") || "";
+    if (suppliedToken !== "Bearer " + env.APP_ACCESS_TOKEN) return error("Authentication required.", 401, headers);
 
     const url = new URL(request.url);
     try {
