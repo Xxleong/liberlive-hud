@@ -1,8 +1,7 @@
 /**
  * Canonical song data used by the Song Library and G2 HUD.
- * Timing fields are optional until a real LiberLive sheet provides them.
+ * Timing fields remain optional until a real LiberLive sheet or verified AI result provides them.
  */
-
 export type ChordEvent = {
   beat?: number
   startMs?: number
@@ -11,14 +10,12 @@ export type ChordEvent = {
   actual?: string
   lyricAnchor?: string
 }
-
 export type LyricLine = {
   text: string
   startMs?: number
   endMs?: number
   syllableStartsMs?: number[]
 }
-
 export type SongSection = {
   name: string
   startMs?: number
@@ -26,15 +23,15 @@ export type SongSection = {
   firstChordIndex?: number
   lastChordIndex?: number
 }
-
 export type GuitarProfile = {
   key?: string
   transpose?: number
   bpm?: number
   rhythm?: string
+  accompaniment?: string
+  capo?: string
   notes?: string
 }
-
 export type Song = {
   id: string
   title: string
@@ -57,7 +54,6 @@ export type Song = {
     notes: string[]
   }
 }
-
 export type ImportPreview = {
   fileName: string
   mimeType: string
