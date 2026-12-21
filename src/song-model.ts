@@ -40,7 +40,7 @@ export type Song = {
   title: string
   artist?: string
   source: {
-    kind: 'liberlive-sheet' | 'manual' | 'demo'
+    kind: 'liberlive-sheet' | 'ai-audio' | 'manual' | 'demo'
     fileName?: string
     mimeType?: string
     importedAt?: string
