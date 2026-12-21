@@ -31,7 +31,7 @@ test('requests from an unlisted origin are rejected', async () => {
 
 test('recording search requires a title', async () => {
   const response = await worker.fetch(new Request('https://worker.test/api/search', {
-    headers: { Origin: origin },
+    headers: { Origin: origin, Authorization: 'Bearer test-secret' },
   }), env)
   assert.equal(response.status, 400)
   assert.match((await response.json()).error, /song title/i)
@@ -54,7 +54,7 @@ test('recording search returns metadata and makes no audio claim', async () => {
   }
   try {
     const response = await worker.fetch(new Request('https://worker.test/api/search?title=Example%20Song&artist=Example%20Artist', {
-      headers: { Origin: origin },
+      headers: { Origin: origin, Authorization: 'Bearer test-secret' },
     }), env)
     assert.equal(response.status, 200)
     const payload = await response.json()
@@ -69,7 +69,7 @@ test('recording search returns metadata and makes no audio claim', async () => {
 
 test('unknown API paths return 404', async () => {
   const response = await worker.fetch(new Request('https://worker.test/not-a-route', {
-    headers: { Origin: origin },
+    headers: { Origin: origin, Authorization: 'Bearer test-secret' },
   }), env)
   assert.equal(response.status, 404)
 })
