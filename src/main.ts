@@ -1,8 +1,8 @@
 import {
   waitForEvenAppBridge,
   TextContainerProperty,
-  TextContainerUpgrade,
   CreateStartUpPageContainer,
+  TextContainerUpgrade,
   OsEventTypeList,
 } from '@evenrealities/even_hub_sdk'
 
@@ -32,57 +32,59 @@ function screenText() {
   ].join('\n')
 }
 
-async function startG2() {
-  const bridge = await waitForEvenAppBridge()
-  const container = new TextContainerProperty({
-    xPosition: 0,
-    yPosition: 0,
-    width: 576,
-    height: 288,
-    borderWidth: 0,
-    borderColor: 5,
-    paddingLength: 8,
+const bridge = await waitForEvenAppBridge()
+const mainText = new TextContainerProperty({
+  xPosition: 0,
+  yPosition: 0,
+  width: 576,
+  height: 288,
+  borderWidth: 0,
+  borderColor: 5,
+  paddingLength: 4,
+  containerID: 1,
+  containerName: 'main',
+  content: screenText(),
+  isEventCapture: 1,
+})
+
+const created = await bridge.createStartUpPageContainer(
+  new CreateStartUpPageContainer({ containerTotalNum: 1, textObject: [mainText] }),
+)
+if (created !== 0) throw new Error(`Could not create G2 page: ${created}`)
+
+// A single tap is protobuf value 0, so the SDK may omit eventType.
+// Resolve that default only when the matching event envelope exists.
+function eventTypeOf(envelope?: { eventType?: OsEventTypeList }): OsEventTypeList | null {
+  if (!envelope) return null
+  return envelope.eventType ?? OsEventTypeList.CLICK_EVENT
+}
+
+async function refreshDisplay() {
+  await bridge.textContainerUpgrade(new TextContainerUpgrade({
     containerID: 1,
-    containerName: 'liberlive-hud-main',
+    containerName: 'main',
     content: screenText(),
-    isEventCapture: 1,
-  })
+  }))
+}
 
-  const result = await bridge.createStartUpPageContainer(
-    new CreateStartUpPageContainer({
-      containerTotalNum: 1,
-      textObject: [container],
-    }),
-  )
+bridge.onEvenHubEvent((event) => {
+  const sysType = eventTypeOf(event.sysEvent)
+  const textType = eventTypeOf(event.textEvent)
 
-  if (result !== 0) {
-    console.error('Could not create G2 page:', result)
+  if (sysType === OsEventTypeList.DOUBLE_CLICK_EVENT || textType === OsEventTypeList.DOUBLE_CLICK_EVENT) {
+    bridge.shutDownPageContainer(1)
     return
   }
 
-  bridge.onEvenHubEvent((event) => {
-    const sysEvent = event.sysEvent
-    if (!sysEvent) return
+  if (sysType === OsEventTypeList.CLICK_EVENT || textType === OsEventTypeList.CLICK_EVENT) {
+    chordIndex = (chordIndex + 1) % songs[songIndex].chords.length
+    void refreshDisplay()
+    return
+  }
 
-    switch (sysEvent.eventType ?? OsEventTypeList.CLICK_EVENT) {
-      case OsEventTypeList.CLICK_EVENT: {
-        const song = songs[songIndex]
-        chordIndex = (chordIndex + 1) % song.chords.length
-        bridge.textContainerUpgrade(new TextContainerUpgrade({
-          containerID: 1,
-          containerName: 'liberlive-hud-main',
-          content: screenText(),
-        }))
-        break
-      }
-      case OsEventTypeList.DOUBLE_CLICK_EVENT:
-        bridge.shutDownPageContainer(1)
-        break
-    }
-  })
-}
-
-startG2().catch((error: unknown) => {
-  // Normal Safari preview has no Even Hub bridge; the iPhone prototype remains usable.
-  console.info('Even Hub bridge is not available in this browser preview.', error)
+  if (textType === OsEventTypeList.SCROLL_BOTTOM_EVENT || textType === OsEventTypeList.SCROLL_TOP_EVENT) {
+    songIndex = (songIndex + 1) % songs.length
+    chordIndex = 0
+    void refreshDisplay()
+  }
 })
